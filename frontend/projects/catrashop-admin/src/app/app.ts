@@ -2,16 +2,18 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthStore } from '@cs/auth/auth.store';
-import { ADMIN_NAV } from './admin-permissions';
+import { ADMIN_NAV, NAV_GROUPS, NavGroup, NavItem } from './admin-permissions';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { I18n } from '@cs/i18n/i18n';
 import { LanguageSwitcher } from '@cs/ui/language-switcher';
+import { CommandPalette } from './ui/command-palette';
 import { Icon } from './ui/icon';
 import { ThemeService } from './ui/theme.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TranslocoPipe, LanguageSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TranslocoPipe, LanguageSwitcher, CommandPalette],
+  host: { '(document:keydown)': 'onKey($event)' },
   template: `
     @if (navigating()) { <div class="route-bar" aria-hidden="true"></div> }
     @if (auth.isAuthenticated()) {
@@ -22,12 +24,14 @@ import { ThemeService } from './ui/theme.service';
             <span class="logo"><cs-icon name="bag" [size]="18" /></span>
             <span class="name">Catrashop<small>Admin</small></span>
           </a>
-          <p class="group">{{ 'admin.shell.menu' | transloco }}</p>
           <nav>
-            @for (item of visibleNav(); track item.path) {
-              <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-                <cs-icon [name]="item.icon" [size]="18" /><span>{{ item.labelKey | transloco }}</span>
-              </a>
+            @for (g of navGroups(); track g.key ?? 'top') {
+              @if (g.key) { <p class="group">{{ 'admin.nav.group.' + g.key | transloco }}</p> }
+              @for (item of g.items; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+                  <cs-icon [name]="item.icon" [size]="18" /><span>{{ item.labelKey | transloco }}</span>
+                </a>
+              }
             }
           </nav>
           <div class="me">
@@ -47,6 +51,11 @@ import { ThemeService } from './ui/theme.service';
             <button type="button" class="icon-btn menu" [attr.aria-label]="'admin.shell.openMenu' | transloco" (click)="menuOpen.set(true)">
               <cs-icon name="menu" />
             </button>
+            <button type="button" class="search" (click)="paletteOpen.set(true)" [attr.aria-label]="'admin.shell.searchLabel' | transloco">
+              <cs-icon name="search" [size]="16" />
+              <span>{{ 'admin.shell.searchLabel' | transloco }}</span>
+              <kbd>Ctrl K</kbd>
+            </button>
             <span class="spacer"></span>
             <cs-language-switcher />
             <button type="button" class="icon-btn theme" (click)="theme.cycle()"
@@ -58,6 +67,7 @@ import { ThemeService } from './ui/theme.service';
           <div class="content"><router-outlet /></div>
         </div>
       </div>
+      @if (paletteOpen()) { <app-command-palette [items]="visibleNav()" (closed)="paletteOpen.set(false)" /> }
     } @else {
       <div class="float-tools"><cs-language-switcher /><button type="button" class="icon-btn" (click)="theme.cycle()"
               [title]="themeLabel()" [attr.aria-label]="themeLabel()">
@@ -76,16 +86,17 @@ import { ThemeService } from './ui/theme.service';
     .brand:hover { text-decoration: none; }
     .logo {
       display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #3d6bff, #003399); color: #fff; box-shadow: 0 4px 12px rgba(0, 51, 153, 0.45);
+      background: #3d6bff; color: #fff;
     }
     .name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; line-height: 1.1; display: flex; flex-direction: column; }
     .name small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sidebar-accent); margin-top: 2px; }
-    .group { margin: 0 var(--space-3) var(--space-2); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(170, 182, 214, 0.55); }
+    .group { margin: var(--space-4) var(--space-3) var(--space-1); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(170, 182, 214, 0.55); }
     nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; }
+    nav .group:first-child { margin-top: 0; }
     nav a {
       position: relative; display: flex; align-items: center; gap: var(--space-3);
       color: var(--sidebar-text); padding: 0.6rem var(--space-3); border-radius: var(--radius-sm);
-      font-weight: 550; font-size: 0.92rem; transition: background 0.15s, color 0.15s;
+      font-weight: 500; font-size: 0.9rem; transition: background 0.15s, color 0.15s;
     }
     nav a:hover { background: var(--sidebar-hover); color: var(--sidebar-strong); text-decoration: none; }
     nav a.active { background: var(--sidebar-active); color: var(--sidebar-strong); }
@@ -103,9 +114,15 @@ import { ThemeService } from './ui/theme.service';
     .main { display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--space-3);
-      height: 60px; padding: 0 var(--space-5); background: color-mix(in srgb, var(--bg) 86%, transparent);
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      height: 64px; padding: 0 var(--space-5); background: var(--bg);
     }
+    .search {
+      display: inline-flex; align-items: center; gap: var(--space-2); width: min(420px, 46vw); height: 40px; padding: 0 var(--space-3) 0 var(--space-4);
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: 0.88rem; cursor: pointer;
+    }
+    .search:hover { border-color: var(--border-strong); color: var(--text); }
+    .search span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    kbd { font: inherit; font-size: 0.68rem; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; }
     .content { padding: var(--space-5); width: 100%; max-width: var(--maxw); margin: 0 auto; }
 
     .icon-btn {
@@ -125,6 +142,8 @@ import { ThemeService } from './ui/theme.service';
       .backdrop { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(5, 9, 22, 0.55); }
       .menu { display: inline-flex; }
       .topbar { padding: 0 var(--space-3); }
+      .search span, .search kbd { display: none; }
+      .search { width: 40px; padding: 0; justify-content: center; }
       .content { padding: var(--space-4) var(--space-3); }
     }
     @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
@@ -142,12 +161,21 @@ export class App {
   private readonly router = inject(Router);
 
   readonly menuOpen = signal(false);
+  readonly paletteOpen = signal(false);
   /** True once a page change has been running for a moment (fast ones never flash the bar). */
   readonly navigating = signal(false);
   private navTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly visibleNav = computed(() =>
     ADMIN_NAV.filter((item) => !item.permission || this.auth.hasPermission(item.permission)));
+
+  /** Sidebar sections: ungrouped items first (dashboard), then each group that still has something the user may open. */
+  readonly navGroups = computed<{ key: NavGroup | null; items: NavItem[] }[]>(() => {
+    const items = this.visibleNav();
+    const groups = [{ key: null as NavGroup | null, items: items.filter((i) => !i.group) }];
+    for (const key of NAV_GROUPS) groups.push({ key, items: items.filter((i) => i.group === key) });
+    return groups.filter((g) => g.items.length);
+  });
 
   readonly initials = computed(() => {
     const u = this.auth.user();
@@ -167,6 +195,13 @@ export class App {
         if (e instanceof NavigationEnd) this.menuOpen.set(false);
       }
     });
+  }
+
+  onKey(e: KeyboardEvent): void {
+    if (this.auth.isAuthenticated() && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      this.paletteOpen.update((o) => !o);
+    }
   }
 
   logout(): void {

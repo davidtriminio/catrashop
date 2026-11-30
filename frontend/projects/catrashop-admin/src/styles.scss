@@ -7,10 +7,10 @@
   --maxw: 1320px;
 
   /* surfaces */
-  --bg: #f1f4fb;
+  --bg: #edf2f9;
   --surface: #ffffff;
   --surface-2: #f6f8fd;
-  --border: #e3e8f3;
+  --border: #e1e8f3;
   --border-strong: #cfd7e8;
   --text: #0e1630;
   --muted: #5f6d8f;
@@ -39,9 +39,9 @@
   --chart-5: #16a34a;
   --chart-grid: #e6ebf6;
 
-  --radius: 16px;
+  --radius: 12px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(14, 22, 48, 0.04), 0 1px 1px rgba(14, 22, 48, 0.02);
+  --shadow: 0 1px 3px rgba(11, 23, 39, 0.07), 0 1px 2px rgba(11, 23, 39, 0.04);
   --shadow-raised: 0 12px 32px rgba(14, 22, 48, 0.12);
 }
 
@@ -91,6 +91,7 @@ h1 { font-size: 1.6rem; }
 .chip { border-radius: var(--radius-sm); }
 .chip:hover { border-color: var(--primary); }
 .card.flush { overflow: hidden; }
+.card { box-shadow: var(--shadow); }
 
 /* tables: quiet header band, row hover */
 th { background: var(--surface-2); font-size: 0.72rem; }

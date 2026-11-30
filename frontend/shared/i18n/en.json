@@ -490,6 +490,12 @@
     },
     "nav": {
       "catalog": "Catalog",
+      "group": {
+        "catalog": "Catalog",
+        "logistics": "Logistics",
+        "sales": "Sales",
+        "system": "System"
+      },
       "dashboard": "Dashboard",
       "inventory": "Inventory",
       "notifications": "Notifications",
@@ -595,6 +601,9 @@
     "shell": {
       "main": "Main",
       "menu": "Menu",
+      "searchEmpty": "No results.",
+      "searchLabel": "Search or jump to a section",
+      "searchPlaceholder": "Search or jump to a section…",
       "mode": {
         "dark": "Dark",
         "light": "Light",

@@ -6,7 +6,7 @@ const rect = (x: number, y: number, w: number, h: number, r = 1): string =>
 const circle = (cx: number, cy: number, r: number): string =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0-${2 * r} 0`;
 
-/** Paths follow the Lucide icon set (ISC licence), 24x24, 2px stroke. */
+/** Paths follow the Lucide icon set (ISC licence), 24x24, 1.5px stroke (thin, matches the airy admin skin). */
 const ICONS = {
   dashboard: [rect(3, 3, 7, 9), rect(14, 3, 7, 5), rect(14, 12, 7, 9), rect(3, 16, 7, 5)],
   package: ['M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z', 'M12 22V12', 'm3.3 7 8.7 5 8.7-5', 'm7.5 4.27 9 5.15'],
@@ -40,6 +40,18 @@ const ICONS = {
   restore: [rect(2, 3, 20, 5, 1), 'M4 8v11a2 2 0 0 0 2 2h2', 'M20 8v11a2 2 0 0 1-2 2h-2', 'm9 15 3-3 3 3', 'M12 12v9'],
   chevron: ['m6 9 6 6 6-6'],
   tick: ['M20 6 9 17l-5-5'],
+  search: [circle(11, 11, 8), 'm21 21-4.3-4.3'],
+  receipt: ['M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z', 'M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8', 'M12 17.5v-11'],
+  eye: ['M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0', circle(12, 12, 3)],
+  send: ['M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z', 'm21.854 2.147-10.94 10.939'],
+  alert: ['m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3', 'M12 9v4', 'M12 17h.01'],
+  list: ['M3 5h.01', 'M3 12h.01', 'M3 19h.01', 'M8 5h13', 'M8 12h13', 'M8 19h13'],
+  chart: ['M3 3v16a2 2 0 0 0 2 2h16', 'm19 9-5 5-4-4-3 3'],
+  bank: ['M3 21h18', 'M3 10h18', 'm12 3 9 7H3z', 'M5 10v11', 'M19 10v11', 'M9 10v11', 'M15 10v11'],
+  pin: ['M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0', circle(12, 10, 3)],
+  store: ['M3 9a2 2 0 0 0 2-2 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 2 2', 'm4 9 1.2-5.4A1 1 0 0 1 6.2 3h11.6a1 1 0 0 1 1 .6L20 9', 'M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9', 'M9 21v-6h6v6'],
+  next: ['m9 18 6-6-6-6'],
+  lock: [rect(3, 11, 18, 11, 2), 'M7 11V7a5 5 0 0 1 10 0v4'],
   shield: ['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'],
 } as const;
 
@@ -48,7 +60,7 @@ export type IconName = keyof typeof ICONS;
 @Component({
   selector: 'cs-icon',
   template: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="stroke()" stroke-linecap="round"
          stroke-linejoin="round" aria-hidden="true" focusable="false"
          [attr.width]="size()" [attr.height]="size()">
       @for (d of paths(); track $index) { <path [attr.d]="d" /> }
@@ -59,5 +71,6 @@ export type IconName = keyof typeof ICONS;
 export class Icon {
   readonly name = input.required<IconName>();
   readonly size = input(20);
+  readonly stroke = input(1.5);
   readonly paths = computed<readonly string[]>(() => ICONS[this.name()]);
 }
