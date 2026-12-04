@@ -163,17 +163,17 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     .small { font-size: 0.8rem; margin: 0; }
     .section { margin: var(--space-6) 0 var(--space-3); }
 
-    .ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; margin-bottom: var(--space-3);
+    .ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; margin-bottom: var(--space-3);
            color: var(--tone, var(--primary)); background: color-mix(in srgb, var(--tone, var(--primary)) 16%, transparent); }
     .ico.plain { background: var(--accent); color: var(--accent-ink); margin: 0; }
 
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-4); }
     .kpi { display: flex; flex-direction: column; color: var(--text); transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
-    .kpi:hover { text-decoration: none; border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+    .kpi:hover { text-decoration: none; border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-raised); }
     .kpi .label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .kpi .value { font-size: 2.1rem; letter-spacing: -0.03em; line-height: 1.15; margin: var(--space-1) 0; }
+    .kpi .value { font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1.15; margin: var(--space-1) 0; }
     .kpi .hint { font-size: 0.8rem; color: var(--muted); }
-    .kpi.featured { background: linear-gradient(145deg, #0a2a7a, #003399 60%, #1a4bd1); border-color: transparent; color: #fff; }
+    .kpi.featured { background: var(--primary); border-color: transparent; color: #fff; }
     .kpi.featured .label, .kpi.featured .hint { color: rgba(255, 255, 255, 0.78); }
     .kpi.featured .ico { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
@@ -195,7 +195,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     .donut { width: 170px; height: 170px; flex-shrink: 0; }
     .ring-bg { fill: none; stroke: var(--chart-grid); stroke-width: 20; }
     .seg { fill: none; stroke-width: 20; transform: rotate(-90deg); transform-origin: 90px 90px; }
-    .donut-n { fill: var(--text); font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+    .donut-n { fill: var(--text); font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
     .donut-l { fill: var(--muted); font-size: 11px; }
     .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); flex: 1; min-width: 150px; }
     .legend li { display: flex; align-items: center; gap: var(--space-2); font-size: 0.85rem; }

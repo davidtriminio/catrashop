@@ -490,6 +490,12 @@
     },
     "nav": {
       "catalog": "Catálogo",
+      "group": {
+        "catalog": "Catálogo",
+        "logistics": "Logística",
+        "sales": "Ventas",
+        "system": "Sistema"
+      },
       "dashboard": "Panel",
       "inventory": "Inventario",
       "notifications": "Notificaciones",
@@ -595,6 +601,9 @@
     "shell": {
       "main": "Principal",
       "menu": "Menú",
+      "searchEmpty": "Sin resultados.",
+      "searchLabel": "Buscar o ir a una sección",
+      "searchPlaceholder": "Buscar o ir a una sección…",
       "mode": {
         "dark": "Oscuro",
         "light": "Claro",
