@@ -55,7 +55,7 @@ public sealed class CartService : ICartQuery
 
         var inCart = cart.Items.FirstOrDefault(i => i.VariantId == variant.VariantId)?.Quantity ?? 0;
         var check = CartQuantityPolicy.Check(inCart + request.Quantity, _options.MaxQuantityPerLine,
-            await _stock.GetAvailableAsync(variant.Sku, ct));
+            await _stock.GetAvailableAsync(variant.Sku, ct) ?? 0); // untracked SKU = nothing to sell
         if (check.IsFailure)
             return check.Error;
 
@@ -77,7 +77,7 @@ public sealed class CartService : ICartQuery
             if (item is not null)
             {
                 var check = CartQuantityPolicy.Check(request.Quantity, _options.MaxQuantityPerLine,
-                    await _stock.GetAvailableAsync(item.Sku, ct));
+                    await _stock.GetAvailableAsync(item.Sku, ct) ?? 0);
                 if (check.IsFailure)
                     return check.Error;
             }
