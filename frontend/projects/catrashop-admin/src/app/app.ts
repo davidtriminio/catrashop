@@ -21,15 +21,15 @@ import { ThemeService } from './ui/theme.service';
         @if (menuOpen()) { <div class="backdrop" (click)="menuOpen.set(false)"></div> }
         <aside class="sidebar" [class.open]="menuOpen()" [attr.aria-label]="'admin.shell.main' | transloco">
           <a class="brand" routerLink="/dashboard">
-            <span class="logo"><cs-icon name="bag" [size]="18" /></span>
+            <span class="logo" aria-hidden="true">C</span>
             <span class="name">Catrashop<small>Admin</small></span>
           </a>
           <nav>
             @for (g of navGroups(); track g.key ?? 'top') {
               @if (g.key) { <p class="group">{{ 'admin.nav.group.' + g.key | transloco }}</p> }
               @for (item of g.items; track item.path) {
-                <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-                  <cs-icon [name]="item.icon" [size]="18" /><span>{{ item.labelKey | transloco }}</span>
+                <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" ariaCurrentWhenActive="page">
+                  <cs-icon [name]="item.icon" [size]="20" [weight]="rla.isActive ? 'fill' : 'regular'" /><span>{{ item.labelKey | transloco }}</span>
                 </a>
               }
             }
@@ -38,7 +38,7 @@ import { ThemeService } from './ui/theme.service';
             <span class="avatar" aria-hidden="true">{{ initials() }}</span>
             <span class="who">
               <strong>{{ auth.user()?.firstName || 'Admin' }}</strong>
-              <small>{{ auth.user()?.email }}</small>
+              <small [title]="auth.user()?.email ?? ''">{{ auth.user()?.email }}</small>
             </span>
             <button type="button" class="icon-btn" [title]="'admin.shell.signOut' | transloco" [attr.aria-label]="'admin.shell.signOut' | transloco" (click)="logout()">
               <cs-icon name="logout" [size]="18" />
@@ -85,29 +85,26 @@ import { ThemeService } from './ui/theme.service';
     .brand { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-5); color: var(--sidebar-strong); }
     .brand:hover { text-decoration: none; }
     .logo {
-      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-      background: #3d6bff; color: #fff;
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+      background: #fff; color: #003399; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.04em;
     }
-    .name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; line-height: 1.1; display: flex; flex-direction: column; }
-    .name small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sidebar-accent); margin-top: 2px; }
-    .group { margin: var(--space-4) var(--space-3) var(--space-1); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(170, 182, 214, 0.55); }
-    nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; }
+    .name { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; line-height: 1.1; display: flex; flex-direction: column; }
+    .name small { font-size: 0.72rem; font-weight: 500; color: var(--sidebar-muted); margin-top: 2px; }
+    .group { margin: var(--space-5) var(--space-3) var(--space-1); font-size: 0.75rem; font-weight: 500; color: var(--sidebar-muted); }
+    nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; scrollbar-width: none; }
     nav .group:first-child { margin-top: 0; }
     nav a {
-      position: relative; display: flex; align-items: center; gap: var(--space-3);
-      color: var(--sidebar-text); padding: 0.6rem var(--space-3); border-radius: var(--radius-sm);
-      font-weight: 500; font-size: 0.9rem; transition: background 0.15s, color 0.15s;
+      display: flex; align-items: center; gap: var(--space-3); color: var(--sidebar-text);
+      padding: 0.55rem var(--space-3); border-radius: 9px; font-weight: 500; font-size: 0.9rem; transition: background 0.15s, color 0.15s;
     }
     nav a:hover { background: var(--sidebar-hover); color: var(--sidebar-strong); text-decoration: none; }
-    nav a.active { background: var(--sidebar-active); color: var(--sidebar-strong); }
-    nav a.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-accent); }
-    nav a.active cs-icon { color: var(--sidebar-accent); }
-    nav a:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: 2px; }
+    nav a.active { background: var(--sidebar-active); color: var(--sidebar-active-text); font-weight: 600; }
+    nav a:focus-visible, .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .me { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-3) var(--space-2) var(--space-1); border-top: 1px solid var(--sidebar-line); }
-    .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; background: var(--sidebar-active); color: var(--sidebar-accent); font-weight: 700; font-size: 0.8rem; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: #dbe6ff; color: #003399; font-weight: 700; font-size: 0.78rem; }
     .who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-    .who strong { color: var(--sidebar-strong); font-size: 0.88rem; font-weight: 650; }
-    .who small { font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .who strong { color: var(--sidebar-strong); font-size: 0.88rem; font-weight: 600; line-height: 1.2; }
+    .who small { color: var(--sidebar-muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .me .icon-btn { color: var(--sidebar-text); }
     .me .icon-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-strong); }
 
