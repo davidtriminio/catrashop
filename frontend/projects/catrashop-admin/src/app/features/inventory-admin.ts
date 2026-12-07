@@ -15,28 +15,24 @@ import { I18n } from '@cs/i18n/i18n';
     @if (error()) { <div class="alert error">{{ error() }}</div> }
     @if (message()) { <div class="alert success">{{ message() }}</div> }
 
-    <div class="cols">
-      <section class="card">
-        <h2>{{ 'admin.inventory.track' | transloco }}</h2>
-        <div class="field"><label>{{ 'admin.c.sku' | transloco }}</label><input class="input" [(ngModel)]="newSku" /></div>
-        <div class="row">
-          <div class="field" style="flex:1"><label>{{ 'admin.inventory.initial' | transloco }}</label><input class="input" type="number" min="0" max="1000000" [(ngModel)]="newOnHand" /></div>
-          <div class="field" style="flex:1"><label>{{ 'admin.inventory.lowThreshold' | transloco }}</label><input class="input" type="number" min="0" max="1000000" [(ngModel)]="newThreshold" /></div>
+    <section class="card adjust">
+      <h2>{{ 'admin.inventory.adjustStock' | transloco }}</h2>
+      <p class="muted">{{ 'admin.inventory.autoHint' | transloco }}</p>
+      <div class="row">
+        <div class="field" style="flex: 2"><label for="inv-sku">{{ 'admin.c.sku' | transloco }}</label>
+          <select id="inv-sku" class="input" [(ngModel)]="opSku">
+            <option value="" disabled>{{ 'admin.inventory.pickSku' | transloco }}</option>
+            @for (i of result()?.items ?? []; track i.id) { <option [value]="i.sku">{{ i.sku }} · {{ i.onHand }}</option> }
+          </select>
         </div>
-        <button class="btn sm" [csBusy]="busy()" [disabled]="!newSku || busy()" (click)="createItem()">{{ 'admin.inventory.createItem' | transloco }}</button>
-      </section>
-
-      <section class="card">
-        <h2>{{ 'admin.inventory.adjustStock' | transloco }}</h2>
-        <div class="field"><label>{{ 'admin.c.sku' | transloco }}</label><input class="input" [(ngModel)]="opSku" /></div>
-        <div class="field"><label>{{ 'admin.inventory.qty' | transloco }}</label><input class="input" type="number" min="-1000000" max="1000000" [(ngModel)]="opQty" /></div>
-        <div class="row">
-          <button class="btn sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="receive()">{{ 'admin.inventory.receive' | transloco }}</button>
-          <button class="btn secondary sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="adjust()">{{ 'admin.inventory.adjust' | transloco }}</button>
-          <button class="btn secondary sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="setThreshold()">{{ 'admin.inventory.setThreshold' | transloco }}</button>
-        </div>
-      </section>
-    </div>
+        <div class="field" style="flex: 1"><label for="inv-qty">{{ 'admin.inventory.qty' | transloco }}</label><input id="inv-qty" class="input" type="number" min="-1000000" max="1000000" [(ngModel)]="opQty" /></div>
+      </div>
+      <div class="row">
+        <button class="btn sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="receive()">{{ 'admin.inventory.receive' | transloco }}</button>
+        <button class="btn secondary sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="adjust()">{{ 'admin.inventory.adjust' | transloco }}</button>
+        <button class="btn secondary sm" [csBusy]="busy()" [disabled]="!opSku || busy()" (click)="setThreshold()">{{ 'admin.inventory.setThreshold' | transloco }}</button>
+      </div>
+    </section>
 
     <section class="card">
       <div class="head"><h2>{{ 'admin.inventory.levels' | transloco }}</h2><label class="chk"><input type="checkbox" [(ngModel)]="lowOnly" (change)="load()" /> {{ 'admin.inventory.lowOnly' | transloco }}</label></div>
@@ -45,8 +41,8 @@ import { I18n } from '@cs/i18n/i18n';
           <thead><tr><th>{{ 'admin.c.sku' | transloco }}</th><th>{{ 'admin.inventory.onHand' | transloco }}</th><th>{{ 'admin.inventory.reserved' | transloco }}</th><th>{{ 'admin.inventory.available' | transloco }}</th><th>{{ 'admin.inventory.threshold' | transloco }}</th><th></th></tr></thead>
           <tbody>
             @for (i of r.items; track i.id) {
-              <tr>
-                <td>{{ i.sku }}</td><td>{{ i.onHand }}</td><td>{{ i.reserved }}</td><td>{{ i.available }}</td><td>{{ i.lowStockThreshold }}</td>
+              <tr [class.picked]="i.sku === opSku">
+                <td><button type="button" class="sku-pick" (click)="pick(i.sku)" [title]="'admin.inventory.pickSku' | transloco">{{ i.sku }}</button></td><td>{{ i.onHand }}</td><td>{{ i.reserved }}</td><td>{{ i.available }}</td><td>{{ i.lowStockThreshold }}</td>
                 <td>@if (i.isLowStock) { <span class="badge bad">{{ 'admin.inventory.low' | transloco }}</span> } @else { <span class="badge ok">{{ 'admin.inventory.ok' | transloco }}</span> }</td>
               </tr>
             } @empty { <tr><td colspan="6" class="muted">{{ 'admin.inventory.noItems' | transloco }}</td></tr> }
@@ -58,17 +54,18 @@ import { I18n } from '@cs/i18n/i18n';
     </section>
   `,
   styles: [`
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+    .adjust .muted { margin-bottom: var(--space-4); }
+    .sku-pick { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .sku-pick:hover { text-decoration: underline; }
+    tr.picked { background: var(--accent); }
     .head { display: flex; justify-content: space-between; align-items: center; }
     .chk { font-size: 0.85rem; color: var(--muted); display: inline-flex; gap: 0.3rem; align-items: center; }
-    @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
   `],
 })
 export class InventoryAdmin implements OnInit {
   private readonly api = inject(InventoryAdminApi);
   private readonly i18n = inject(I18n);
 
-  newSku = ''; newOnHand = 0; newThreshold = 5;
   opSku = ''; opQty = 0; lowOnly = false;
 
   readonly result = signal<Paged<InventoryItem> | null>(null);
@@ -84,11 +81,7 @@ export class InventoryAdmin implements OnInit {
   private ok(m: string): void { this.message.set(m); this.error.set(null); this.busy.set(false); this.load(); }
   private fail(e: unknown): void { this.error.set(this.i18n.problem(e)); this.busy.set(false); }
 
-  createItem(): void {
-    this.busy.set(true);
-    this.api.create({ sku: this.newSku.trim(), initialOnHand: Number(this.newOnHand), lowStockThreshold: Number(this.newThreshold) })
-      .subscribe({ next: () => { this.ok(this.i18n.t('admin.inventory.created')); this.newSku = ''; }, error: (e) => this.fail(e) });
-  }
+  pick(sku: string): void { this.opSku = sku; document.getElementById('inv-sku')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   receive(): void {
     this.busy.set(true);
     this.api.receive(this.opSku.trim(), { quantity: Number(this.opQty), reason: this.i18n.t('admin.inventory.manualReceive') }).subscribe({ next: () => this.ok(this.i18n.t('admin.inventory.received')), error: (e) => this.fail(e) });
