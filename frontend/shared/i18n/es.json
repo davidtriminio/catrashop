@@ -447,27 +447,24 @@
       "adjust": "Ajustar (±)",
       "adjusted": "Existencias ajustadas.",
       "adjustStock": "Ajustar existencias",
+      "autoHint": "Cada variante nueva se registra aquí sola, con 0 unidades. Elige un SKU para recibir o ajustar existencias.",
       "available": "Disponible",
-      "created": "Artículo creado.",
-      "createItem": "Crear artículo",
-      "initial": "Existencia inicial",
       "levels": "Niveles de existencias",
       "low": "Bajo",
       "lowOnly": "Solo poco stock",
-      "lowThreshold": "Umbral de poco stock",
       "manualAdjust": "Ajuste manual",
       "manualReceive": "Recepción manual",
       "noItems": "No hay artículos.",
       "ok": "OK",
       "onHand": "Existencia",
+      "pickSku": "Elige un SKU",
       "qty": "Cantidad / diferencia",
       "receive": "Recibir (+)",
       "received": "Existencias recibidas.",
       "reserved": "Reservado",
       "setThreshold": "Fijar umbral",
       "threshold": "Umbral",
-      "thresholdUpdated": "Umbral actualizado.",
-      "track": "Empezar a controlar un SKU"
+      "thresholdUpdated": "Umbral actualizado."
     },
     "login": {
       "email": "Correo electrónico",
@@ -490,6 +487,12 @@
     },
     "nav": {
       "catalog": "Catálogo",
+      "group": {
+        "catalog": "Catálogo",
+        "logistics": "Logística",
+        "sales": "Ventas",
+        "system": "Sistema"
+      },
       "dashboard": "Panel",
       "inventory": "Inventario",
       "notifications": "Notificaciones",
@@ -595,6 +598,9 @@
     "shell": {
       "main": "Principal",
       "menu": "Menú",
+      "searchEmpty": "Sin resultados.",
+      "searchLabel": "Buscar o ir a una sección",
+      "searchPlaceholder": "Buscar o ir a una sección…",
       "mode": {
         "dark": "Oscuro",
         "light": "Claro",

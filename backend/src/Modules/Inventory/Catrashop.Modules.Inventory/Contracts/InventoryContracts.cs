@@ -24,6 +24,16 @@ public interface IInventoryOperations
     Task<Result> CommitAsync(Guid reference, CancellationToken ct = default);
 }
 
+/// <summary>
+/// Lets other modules make sure a SKU has an inventory record, so a product is never "sellable but untracked".
+/// New records start with zero units (shown as out of stock) until stock is received.
+/// </summary>
+public interface IInventoryTracking
+{
+    /// <summary>Create a zero-stock record for every SKU that does not have one yet (idempotent; skips ones already tracked).</summary>
+    Task EnsureTrackedAsync(IReadOnlyCollection<string> skus, CancellationToken ct = default);
+}
+
 /// <summary>Read-only stock lookup for other modules (e.g. Cart validating a quantity against availability).</summary>
 public interface IStockQuery
 {

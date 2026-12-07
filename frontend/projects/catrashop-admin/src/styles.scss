@@ -1,5 +1,5 @@
 /* Admin console: shared design system + an admin skin.
-   Direction: dark navy sidebar, cool off-white content, white cards with soft borders, Honduran blue (#003399) as the brand colour.
+   Direction: flat Honduran-blue sidebar (#003399, no gradients), warm "paper and ink" content, white cards with warm hairline borders.
    A dark theme swaps the same tokens (see ThemeService); components only ever use the tokens, never raw colours. */
 @use 'theme';
 
@@ -7,13 +7,13 @@
   --maxw: 1320px;
 
   /* surfaces */
-  --bg: #f1f4fb;
+  --bg: #f6f4ee;
   --surface: #ffffff;
-  --surface-2: #f6f8fd;
-  --border: #e3e8f3;
-  --border-strong: #cfd7e8;
-  --text: #0e1630;
-  --muted: #5f6d8f;
+  --surface-2: #faf8f3;
+  --border: #e4e0d4;
+  --border-strong: #d3cebf;
+  --text: #1c1b18;
+  --muted: #6b675d;
 
   /* brand */
   --primary: #003399;
@@ -22,14 +22,16 @@
   --accent-ink: #00246b;
   --ring: 0 0 0 3px rgba(0, 51, 153, 0.22);
 
-  /* sidebar */
-  --sidebar-bg: #0a1330;
-  --sidebar-text: #aab6d6;
+  /* sidebar: flat brand blue, active item is a white pill */
+  --sidebar-bg: #003399;
+  --sidebar-text: #d6e0ff;
+  --sidebar-muted: #9fb4ee;
   --sidebar-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.07);
-  --sidebar-active: rgba(110, 150, 255, 0.18);
-  --sidebar-line: rgba(255, 255, 255, 0.08);
-  --sidebar-accent: #8fb0ff;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #ffffff;
+  --sidebar-active-text: #003399;
+  --sidebar-line: rgba(255, 255, 255, 0.2);
+  --sidebar-accent: #dbe6ff;
 
   /* charts (categorical, validated against both surfaces) */
   --chart-1: #1f4fd8;
@@ -37,11 +39,11 @@
   --chart-3: #e8a317;
   --chart-4: #6d5bd0;
   --chart-5: #16a34a;
-  --chart-grid: #e6ebf6;
+  --chart-grid: #e9e5d9;
 
-  --radius: 16px;
+  --radius: 12px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(14, 22, 48, 0.04), 0 1px 1px rgba(14, 22, 48, 0.02);
+  --shadow: 0 1px 3px rgba(11, 23, 39, 0.07), 0 1px 2px rgba(11, 23, 39, 0.04);
   --shadow-raised: 0 12px 32px rgba(14, 22, 48, 0.12);
 }
 
@@ -71,8 +73,10 @@
   --tint-info-bg: #172a5c;    --tint-info-fg: #b3caff;
   --tint-neutral-bg: #232c45; --tint-neutral-fg: #c7d0e6;
 
-  --sidebar-bg: #070b17;
-  --sidebar-line: rgba(255, 255, 255, 0.06);
+  --sidebar-bg: #0a1f5c;
+  --sidebar-active: #e8eeff;
+  --sidebar-active-text: #00246b;
+  --sidebar-line: rgba(255, 255, 255, 0.14);
 
   --chart-1: #5b86ff;
   --chart-2: #9db9ff;
@@ -91,6 +95,7 @@ h1 { font-size: 1.6rem; }
 .chip { border-radius: var(--radius-sm); }
 .chip:hover { border-color: var(--primary); }
 .card.flush { overflow: hidden; }
+.card { box-shadow: var(--shadow); }
 
 /* tables: quiet header band, row hover */
 th { background: var(--surface-2); font-size: 0.72rem; }

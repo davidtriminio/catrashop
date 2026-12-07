@@ -18,6 +18,9 @@ public sealed class ProductCatalogQuery : IProductCatalogQuery
          select new PurchasableVariant(p.Id, p.Name, v.Id, v.Sku, v.Price, v.Currency))
         .FirstOrDefaultAsync(ct)!;
 
+    public async Task<IReadOnlyList<string>> GetAllSkusAsync(CancellationToken ct = default) =>
+        await _context.Products.SelectMany(p => p.Variants).Select(v => v.Sku).ToListAsync(ct);
+
     public async Task<IReadOnlyList<CatalogSearchResult>> SearchProductsAsync(string term, int max, CancellationToken ct = default)
     {
         var like = $"%{term.Trim()}%";

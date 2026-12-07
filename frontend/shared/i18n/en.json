@@ -447,27 +447,24 @@
       "adjust": "Adjust (±)",
       "adjusted": "Stock adjusted.",
       "adjustStock": "Adjust stock",
+      "autoHint": "Every new variant is added here automatically with 0 units. Pick a SKU to receive or adjust stock.",
       "available": "Available",
-      "created": "Item created.",
-      "createItem": "Create item",
-      "initial": "Initial on-hand",
       "levels": "Stock levels",
       "low": "Low",
       "lowOnly": "Low-stock only",
-      "lowThreshold": "Low-stock threshold",
       "manualAdjust": "Manual adjustment",
       "manualReceive": "Manual receive",
       "noItems": "No items.",
       "ok": "OK",
       "onHand": "On hand",
+      "pickSku": "Pick a SKU",
       "qty": "Quantity / delta",
       "receive": "Receive (+)",
       "received": "Stock received.",
       "reserved": "Reserved",
       "setThreshold": "Set threshold",
       "threshold": "Threshold",
-      "thresholdUpdated": "Threshold updated.",
-      "track": "Start tracking a SKU"
+      "thresholdUpdated": "Threshold updated."
     },
     "login": {
       "email": "Email",
@@ -490,6 +487,12 @@
     },
     "nav": {
       "catalog": "Catalog",
+      "group": {
+        "catalog": "Catalog",
+        "logistics": "Logistics",
+        "sales": "Sales",
+        "system": "System"
+      },
       "dashboard": "Dashboard",
       "inventory": "Inventory",
       "notifications": "Notifications",
@@ -595,6 +598,9 @@
     "shell": {
       "main": "Main",
       "menu": "Menu",
+      "searchEmpty": "No results.",
+      "searchLabel": "Search or jump to a section",
+      "searchPlaceholder": "Search or jump to a section…",
       "mode": {
         "dark": "Dark",
         "light": "Light",

@@ -27,6 +27,9 @@ public interface IProductCatalogQuery
 {
     Task<PurchasableVariant?> GetPurchasableVariantAsync(Guid variantId, CancellationToken ct = default);
 
+    /// <summary>Every variant SKU in the catalog, any product status (used to backfill inventory records).</summary>
+    Task<IReadOnlyList<string>> GetAllSkusAsync(CancellationToken ct = default);
+
     /// <summary>Name-match search over active products (read-only, no PII); capped by <paramref name="max"/>.</summary>
     Task<IReadOnlyList<CatalogSearchResult>> SearchProductsAsync(string term, int max, CancellationToken ct = default);
 }

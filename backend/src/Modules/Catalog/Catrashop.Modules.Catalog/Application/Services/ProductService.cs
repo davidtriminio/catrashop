@@ -3,6 +3,8 @@ using Catrashop.BuildingBlocks.Results;
 using Catrashop.Modules.Catalog.Application.Abstractions;
 using Catrashop.Modules.Catalog.Application.Contracts;
 using Catrashop.Modules.Catalog.Domain;
+using Catrashop.Modules.Inventory.Contracts;
+using Microsoft.Extensions.Logging;
 
 namespace Catrashop.Modules.Catalog.Application.Services;
 
@@ -14,19 +16,38 @@ public sealed class ProductService
     private readonly IBrandRepository _brands;
     private readonly ICatalogUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
+    private readonly IInventoryTracking _inventory;
+    private readonly ILogger<ProductService> _logger;
 
     public ProductService(
         IProductRepository products,
         ICategoryRepository categories,
         IBrandRepository brands,
         ICatalogUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        IInventoryTracking inventory,
+        ILogger<ProductService> logger)
     {
         _products = products;
         _categories = categories;
         _brands = brands;
         _unitOfWork = unitOfWork;
         _clock = clock;
+        _inventory = inventory;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Every variant gets an inventory record the moment it exists (zero units = out of stock), so nothing is ever sellable
+    /// without being tracked. Best effort: the product is already saved, and the startup backfill covers any miss.
+    /// </summary>
+    private async Task TrackStockAsync(IReadOnlyCollection<string> skus, CancellationToken ct)
+    {
+        try { await _inventory.EnsureTrackedAsync(skus, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Could not create inventory records for {Skus}", string.Join(", ", skus));
+        }
     }
 
     public async Task<Result<CreatedResource>> CreateAsync(CreateProductRequest request, CancellationToken ct = default)
@@ -59,6 +80,7 @@ public sealed class ProductService
 
         _products.Add(product);
         await _unitOfWork.SaveChangesAsync(ct);
+        await TrackStockAsync(product.Variants.Select(v => v.Sku).ToArray(), ct);
 
         return new CreatedResource(product.Id, product.Slug);
     }
@@ -96,6 +118,7 @@ public sealed class ProductService
             return result.Error;
 
         await _unitOfWork.SaveChangesAsync(ct);
+        await TrackStockAsync([normalizedSku], ct);
         var v = result.Value;
         return new ProductVariantResponse(v.Id, v.Sku, v.Name, v.Price, v.Currency, v.IsActive);
     }

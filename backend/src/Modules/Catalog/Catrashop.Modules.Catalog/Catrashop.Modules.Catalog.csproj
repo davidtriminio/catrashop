@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\Catrashop.Infrastructure\Catrashop.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Inventory\Catrashop.Modules.Inventory\Catrashop.Modules.Inventory.csproj" />
   </ItemGroup>
 </Project>

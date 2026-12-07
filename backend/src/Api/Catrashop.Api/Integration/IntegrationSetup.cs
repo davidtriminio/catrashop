@@ -45,6 +45,8 @@ public static class IntegrationSetup
         services.AddScoped<IIntegrationEventHandler<LowInventoryDetectedIntegrationEvent>, LowInventoryLoggingHandler>();
         services.AddScoped<IIntegrationEventHandler<CouponRedeemedIntegrationEvent>, CouponRedeemedAnalyticsHandler>();
 
+        services.AddHostedService<InventoryBackfill>();
+
         return services;
     }
 
