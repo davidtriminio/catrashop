@@ -217,3 +217,11 @@ tr:last-child td { border-bottom: none; }
 .sk-text { display: block; height: 0.9rem; }
 .sk-title { display: block; height: 1.6rem; width: 14rem; max-width: 60%; margin-bottom: var(--space-3); }
 .sk-block { display: block; border-radius: var(--radius-sm); }
+
+/* Browser autofill paints inputs yellow; keep them on the theme surface instead. */
+.input:-webkit-autofill, .input:-webkit-autofill:hover, .input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  box-shadow: 0 0 0 100px var(--surface-2) inset;
+  transition: background-color 9999s ease-out 0s;
+}
